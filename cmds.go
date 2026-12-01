@@ -82,7 +82,9 @@ func checkStreamers(onlyLives bool, formatCSV bool) (streams []stream) {
 
 	// print the results as a table in stdout
 	clearTerm()
-	pPrint(results)
+	if err := pPrint(results); err != nil {
+		log.Println(err)
+	}
 	fmt.Println()
 
 	return nil

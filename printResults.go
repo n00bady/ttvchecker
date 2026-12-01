@@ -29,7 +29,7 @@ var (
 // returns an error or nil if no errors
 func pPrint(s []stream) error {
 	if len(s) == 0 {
-		return errors.New("input slice is empty")
+		return errors.New("input slice is empty or no live streams currently")
 	}
 
 	table := simpletable.New()
