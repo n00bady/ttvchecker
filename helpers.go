@@ -198,25 +198,40 @@ func normalizeStreamerName(raw string) string {
 	return name
 }
 
-// -- These are used for the TUI --
-// Takes the streamer string and the index, update the Rows and
-// returns a tea.Cmd to show progress
+// Creates placeholder rows so the table is populated before checks finish.
+func placeholderRows(streamers []string) []table.Row {
+	rows := make([]table.Row, len(streamers))
+	for i, streamer := range streamers {
+		status := "UNKNOWN"
+		if i == 0 {
+			status = "CHECKING"
+		}
+		rows[i] = table.Row{strconv.Itoa(i), streamer, status, ""}
+	}
+
+	return rows
+}
+
+// Takes the streamer string and the index and returns a tea.Cmd that reports
+// the result as a streamResultMsg.
 func refreshStreamer(streamer string, index int) tea.Cmd {
 	d := time.Duration(rand.Intn(300)+100) * time.Millisecond
-	resp, _ := getResponse(url + streamer)
+	row := table.Row{strconv.Itoa(index), streamer, "OFFLINE", ""}
 
-	if resp != nil {
-		isLive, title, _ := parse(resp)
-		defer resp.Body.Close()
-
-		if isLive {
-			Rows = append(Rows, table.Row{strconv.Itoa(index), streamer, "LIVE", title})
-		} else {
-			Rows = append(Rows, table.Row{strconv.Itoa(index), streamer, "OFFLINE", title})
+	resp, err := getResponse(url + streamer)
+	if err == nil && resp != nil {
+		isLive, title, parseErr := parse(resp)
+		resp.Body.Close()
+		if parseErr == nil {
+			row[3] = title
+			if isLive {
+				row[2] = "LIVE"
+			}
 		}
 	}
+
 	return tea.Tick(d, func(t time.Time) tea.Msg {
-		return updatedMsg("done")
+		return streamResultMsg{index: index, row: row}
 	})
 }
 

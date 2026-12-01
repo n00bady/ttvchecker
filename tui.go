@@ -12,9 +12,11 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-type updatedMsg string
-
-var Rows []table.Row
+// Resutls of checking each streamer
+type streamResultMsg struct {
+	index int
+	row   table.Row
+}
 
 type model struct {
 	table        table.Model
@@ -66,6 +68,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "f5": // refresh the table
 			if !m.spin && len(m.streamerlist) > 0 {
 				m.spin = true
+				m.index = 0
+				rows := m.table.Rows()
+				if len(rows) > 0 {
+					rows[0][2] = "CHECKING"
+					m.table.SetRows(rows)
+				}
 				m.statusText = "Checking " + m.streamerlist[0] + "... "
 				cmds = append(cmds, refreshStreamer(m.streamerlist[0], 0), m.spinner.Tick)
 			}
@@ -82,18 +90,25 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				cmds = append(cmds, tea.Println(err))
 			}
 		}
-	case updatedMsg:
+	case streamResultMsg:
+		rows := m.table.Rows()
+		if msg.index >= 0 && msg.index < len(rows) {
+			rows[msg.index] = msg.row
+		}
+
 		if m.index >= len(m.streamerlist)-1 {
 			m.spin = false
-			m.table.SetRows(Rows)
 			m.index = 0
 			m.statusText = "Last updated: " + time.Now().Format("15:04:05")
-			Rows = nil
 		} else {
 			m.index++
+			if m.index < len(rows) {
+				rows[m.index][2] = "CHECKING"
+			}
 			m.statusText = "Checking " + m.streamerlist[m.index] + "... "
 			cmds = append(cmds, refreshStreamer(m.streamerlist[m.index], m.index))
 		}
+		m.table.SetRows(rows)
 	case spinner.TickMsg:
 		if m.spin {
 			m.spinner, cmd = m.spinner.Update(msg)
@@ -146,7 +161,7 @@ func InitialModel() model {
 	// Create the initial table
 	t := table.New(
 		table.WithColumns(columns),
-		// table.WithRows(rows),
+		table.WithRows(placeholderRows(streamerlist)),
 		table.WithFocused(true),
 		table.WithHeight(tHeight),
 		table.WithStyles(s),
