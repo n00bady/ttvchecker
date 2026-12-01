@@ -29,6 +29,7 @@ type stream struct {
 // and prints a table with that state
 func checkStreamers(onlyLives bool, formatCSV bool) (streams []stream) {
 	f := openStreamerlist()
+	defer f.Close()
 
 	// take each line in the file and make a GET http request
 	// then parse the response and figure out if the stream is live or not.
@@ -37,7 +38,9 @@ func checkStreamers(onlyLives bool, formatCSV bool) (streams []stream) {
 	fScanner.Split(bufio.ScanLines)
 	for fScanner.Scan() {
 		streamer := fScanner.Text()
-		fmt.Println("Checking ", yellow+streamer+reset, "...")
+		if !formatCSV {
+			fmt.Println("Checking ", yellow+streamer+reset, "...")
+		}
 
 		resp, err := getResponse(url + streamer)
 		if err != nil {
@@ -65,10 +68,9 @@ func checkStreamers(onlyLives bool, formatCSV bool) (streams []stream) {
 		// add a delay between each request so we won't get banned :S
 		time.Sleep(500 * time.Millisecond)
 	}
-	if fScanner.Err() != nil {
-		log.Println("File scanner error.")
+	if err := fScanner.Err(); err != nil {
+		log.Println(err)
 	}
-	defer f.Close()
 
 	// print the results in a csv format if the the option is enabled
 	if formatCSV {

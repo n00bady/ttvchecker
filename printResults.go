@@ -5,17 +5,17 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"reflect"
+	"strconv"
 
 	"github.com/alexeyco/simpletable"
 )
 
 // colors
 var (
-	reset     = "\033[0m"
-	red       = "\033[31m"
-	green     = "\033[32m"
-	yellow    = "\033[33m"
+	reset  = "\033[0m"
+	red    = "\033[31m"
+	green  = "\033[32m"
+	yellow = "\033[33m"
 	// blue      = "\033[34m"
 	// purple    = "\033[35m"
 	// cyan      = "\033[36m"
@@ -73,24 +73,23 @@ func pPrint(s []stream) error {
 }
 
 func csvPrint(s []stream) error {
-	stream_string := make([][]string, len(s))
+	o := csv.NewWriter(os.Stdout)
+	defer o.Flush()
 
-	for l, stream := range s {
-		values := reflect.ValueOf(stream)
-		for i := 0; i < values.NumField(); i++ {
-			switch values.Field(i).Kind() {
-			case reflect.Bool:
-				// i could not find another way to print true/false instead of <bool value> except this
-				stream_string[l] = append(stream_string[l], fmt.Sprintf("%v", values.Field(i).Bool()))
-			default:
-				stream_string[l] = append(stream_string[l], values.Field(i).String())
-			}
+	if err := o.Write([]string{"streamer", "live", "url"}); err != nil {
+		return err
+	}
+
+	for _, s := range s {
+		record := []string{
+			s.name,
+			strconv.FormatBool(s.live),
+			s.url,
+		}
+		if err := o.Write(record); err != nil {
+			return err
 		}
 	}
 
-	output := csv.NewWriter(os.Stdout)
-	output.WriteAll(stream_string)
-	output.Flush()
-
-	return nil
+	return o.Error()
 }
