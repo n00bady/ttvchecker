@@ -49,7 +49,7 @@ func checkStreamers(onlyLives bool, formatCSV bool) (streams []stream) {
 			if err != nil {
 				log.Println(err)
 			}
-			defer resp.Body.Close()
+			resp.Body.Close()
 
 			// check if the onlyLives option is enabled and add only the
 			// streams that are live on the results if it is
@@ -65,7 +65,10 @@ func checkStreamers(onlyLives bool, formatCSV bool) (streams []stream) {
 		// add a delay between each request so we won't get banned :S
 		time.Sleep(500 * time.Millisecond)
 	}
-	defer f.Close() // don't forget to close it
+	if fScanner.Err() != nil {
+		log.Println("File scanner error.")
+	}
+	defer f.Close()
 
 	// print the results in a csv format if the the option is enabled
 	if formatCSV {
