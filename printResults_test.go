@@ -39,8 +39,8 @@ func TestPPrintEmptySlice(t *testing.T) {
 
 func TestCSVPrint(t *testing.T) {
 	streams := []stream{
-		{name: "foo", live: true, title: "Title, with comma", url: url + "foo"},
-		{name: "bar", live: false, title: "Title B", url: url + "bar"},
+		{name: "foo", live: true, url: url + "foo"},
+		{name: "bar", live: false, url: url + "bar"},
 	}
 
 	out := captureStdout(t, func() {
@@ -54,8 +54,9 @@ func TestCSVPrint(t *testing.T) {
 		t.Fatalf("parse CSV output: %v\noutput: %q", err, out)
 	}
 	want := [][]string{
-		{"foo", "true", "Title, with comma", url + "foo"},
-		{"bar", "false", "Title B", url + "bar"},
+		{"streamer", "live", "url"},
+		{"foo", "true", url + "foo"},
+		{"bar", "false", url + "bar"},
 	}
 	if !reflect.DeepEqual(records, want) {
 		t.Fatalf("CSV records = %v, want %v", records, want)
@@ -68,7 +69,7 @@ func TestCSVPrintEmptySlice(t *testing.T) {
 			t.Errorf("csvPrint(nil) error: %v", err)
 		}
 	})
-	if out != "" {
+	if out != "streamer,live,url\n" {
 		t.Errorf("csvPrint(nil) wrote output: %q", out)
 	}
 }
