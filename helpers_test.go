@@ -12,16 +12,30 @@ import (
 )
 
 func TestConstructConfigPath(t *testing.T) {
-	home := withTempHome(t)
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatalf("canot get user config directory, %v", err)
+	}
 
-	want := filepath.Join(home, ".config", "ttvchecker")
+	want := filepath.Join(configDir, "ttvchecker")
 	if got := constructConfigPath(); got != want {
 		t.Fatalf("constructConfigPath() = %q, want %q", got, want)
 	}
 }
 
+func setTempConfigHome(t *testing.T) string {
+	t.Helper()
+
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("HOME", dir)
+	t.Setenv("AppData", dir)
+
+	return dir
+}
+
 func TestCreateStreamerlist(t *testing.T) {
-	withTempHome(t)
+	setTempConfigHome(t)
 	path := filepath.Join(constructConfigPath(), "streamerlist.txt")
 
 	if checkFileExist(path) {
@@ -72,27 +86,6 @@ func TestCheckFileExist(t *testing.T) {
 	}
 	if checkFileExist(filepath.Join(dir, "missing")) {
 		t.Fatal("checkFileExist returned true for a missing path")
-	}
-}
-
-func TestContains(t *testing.T) {
-	tests := []struct {
-		name  string
-		list  []string
-		value string
-		want  bool
-	}{
-		{name: "empty list", list: nil, value: "foo", want: false},
-		{name: "present", list: []string{"foo", "bar"}, value: "bar", want: true},
-		{name: "absent", list: []string{"foo", "bar"}, value: "baz", want: false},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := contains(tt.list, tt.value); got != tt.want {
-				t.Fatalf("contains(%v, %q) = %t, want %t", tt.list, tt.value, got, tt.want)
-			}
-		})
 	}
 }
 

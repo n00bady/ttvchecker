@@ -79,13 +79,14 @@ func createStreamerlist() string {
 // I probably could just hardcoded it but
 // I feel this is a better way
 func constructConfigPath() string {
-	homeDir, err := os.UserHomeDir()
+	// configDir, err := os.UserHomeDir()
+	configDir, err := os.UserConfigDir()
 	if err != nil {
 		log.Println(err)
 		os.Exit(1)
 	}
 
-	return filepath.Join(homeDir, ".config", "ttvchecker")
+	return filepath.Join(configDir, "ttvchecker")
 }
 
 // Checks if a file exists
@@ -134,17 +135,6 @@ func getResponse(link string) (*http.Response, error) {
 	}
 
 	return resp, nil
-}
-
-// checks if a slice contains a value
-func contains(str []string, v string) bool {
-	for _, s := range str {
-		if v == s {
-			return true
-		}
-	}
-
-	return false
 }
 
 // reads the non-empty lines of a streamer list, trimming surrounding spaces

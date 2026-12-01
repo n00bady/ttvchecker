@@ -1,7 +1,6 @@
 package main
 
 import (
-	"math/rand"
 	"os/exec"
 	"time"
 
@@ -45,7 +44,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		// let it like that for now seems fine
 		hMin := findMin(msg.Height-7, len(m.streamerlist)+2)
-		if  hMin <= 0 {
+		if hMin <= 0 {
 			hMin = 10
 		}
 		m.table.SetWidth(msg.Width - 4)
@@ -180,6 +179,10 @@ func InitialModel() model {
 	spin := spinner.New()
 	spin.Spinner = spinner.Dot
 	spin.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("9"))
+	spinning := false
+	if len(streamerlist) > 0 {
+		spinning = true
+	}
 
 	// Init the actual model
 	m := model{
@@ -188,7 +191,7 @@ func InitialModel() model {
 		help:         h,
 		statusText:   u,
 		spinner:      spin,
-		spin:         true,
+		spin:         spinning,
 		index:        0,
 		streamerlist: streamerlist,
 	}
@@ -198,7 +201,6 @@ func InitialModel() model {
 
 // This is where it starts
 func startTUI() error {
-	rand.New(rand.NewSource(time.Now().Unix()))
 	m := InitialModel()
 	if _, err := tea.NewProgram(m).Run(); err != nil {
 		return err

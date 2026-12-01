@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math/rand"
 	"os"
 	"strings"
 	"syscall"
@@ -14,8 +15,7 @@ import (
 
 const (
 	url       string = "https://www.twitch.tv/"
-	ISLIVE    string = "\"isLiveBroadcast\":true"
-	userAgent        = "Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/110.0"
+	userAgent string = "Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/110.0"
 )
 
 type stream struct {
@@ -66,7 +66,7 @@ func checkStreamers(onlyLives bool, formatCSV bool) (streams []stream) {
 			results = append(results, stream{name: streamer, live: false, title: "", url: url + streamer})
 		}
 		// add a delay between each request so we won't get banned :S
-		time.Sleep(500 * time.Millisecond)
+		time.Sleep(time.Duration(rand.Intn(300)) * time.Millisecond)
 	}
 	if err := fScanner.Err(); err != nil {
 		log.Println(err)
