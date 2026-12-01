@@ -134,13 +134,13 @@ func InitialModel() model {
 	s := table.DefaultStyles()
 	s.Header = s.Header.
 		BorderStyle(lipgloss.NormalBorder()).
-		Foreground(lipgloss.Color("#772ce7")).
-		BorderForeground(lipgloss.Color("#441194")).
+		Foreground(lipgloss.Color("6")).
+		BorderForeground(lipgloss.Color("3")).
 		BorderBottom(true).
 		Bold(true)
 	s.Selected = s.Selected.
-		Foreground(lipgloss.Color("#ffffff")).
-		Background(lipgloss.Color("#5b16c5")).
+		Foreground(lipgloss.Color("0")).
+		Background(lipgloss.Color("4")).
 		Bold(true)
 
 	// Create the initial table
@@ -159,7 +159,7 @@ func InitialModel() model {
 
 	spin := spinner.New()
 	spin.Spinner = spinner.Dot
-	spin.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
+	spin.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("9"))
 
 	// Init the actual model
 	m := model{
