@@ -103,6 +103,7 @@ func clearTerm() {
 	o, err := os.Stdout.Stat()
 	if err != nil {
 		log.Println(err)
+		return
 	}
 
 	if (o.Mode() & os.ModeCharDevice) == os.ModeCharDevice {

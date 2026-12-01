@@ -43,8 +43,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
+		// let it like that for now seems fine
+		hMin := findMin(msg.Height-7, len(m.streamerlist)+2)
+		if  hMin <= 0 {
+			hMin = 10
+		}
 		m.table.SetWidth(msg.Width - 4)
-		m.table.SetHeight(findMin(msg.Height-7, len(m.streamerlist)+2)) // + 2 for the header and it's line
+		m.table.SetHeight(hMin)
 		m.table.SetColumns(
 			[]table.Column{
 				{Title: "#", Width: 3},
