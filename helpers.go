@@ -216,7 +216,7 @@ func placeholderRows(streamers []string) []table.Row {
 // Takes the streamer string and the index and returns a tea.Cmd that reports
 // the result as a streamResultMsg.
 func refreshStreamer(streamer string, index int) tea.Cmd {
-	d := time.Duration(rand.Intn(300)+100) * time.Millisecond
+	d := time.Duration(rand.Intn(300)) * time.Millisecond
 	row := table.Row{strconv.Itoa(index), streamer, "OFFLINE", ""}
 
 	resp, err := getResponse(url + streamer)
